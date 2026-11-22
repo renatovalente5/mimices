@@ -1,6 +1,6 @@
 titulo: Termos e condições
 descricao: As condições das encomendas feitas na Mimices: quem vende, preços, portes, como se encomenda pelo WhatsApp, prazos, peças personalizadas, desistência e garantia.
-atualizado: 2026-11-08
+atualizado: 2026-11-22
 ---
 ## Quem vende
 
@@ -58,7 +58,7 @@ Escrevemos o nome, a data e a frase exatamente como os indicar, com os acentos e
 
 **As peças personalizadas não têm direito de livre resolução**, desde a confirmação da encomenda, mesmo que ainda não tenhamos começado: são as peças feitas com o nome, a data, uma frase, um bordado ou uma gravação que nos pediu (artigo 17.º, n.º 1, alínea c), do Decreto-Lei n.º 24/2014). Escolher apenas o tom de linho, de entre os que propomos, não torna uma peça personalizada.
 
-As peças que **não forem personalizadas** podem ser devolvidas: tem 14 dias a contar do dia em que as recebe para desistir da compra, sem ter de dar qualquer justificação. Basta dizer-nos, por qualquer meio, que desiste: pelo WhatsApp, por email ou na página [Desistir de uma compra](/desistir/), onde está também o modelo de formulário.
+As peças que **não forem personalizadas** podem ser devolvidas: tem 14 dias a contar do dia em que as recebe para desistir da compra. Para desistir, diga-nos pelo WhatsApp, por email ou na página [Desistir de uma compra](/desistir/), onde está também o modelo de formulário.
 
 Devolvemos tudo o que pagou por essas peças, incluindo os portes de envio de valor mais baixo, no prazo de 14 dias a contar da comunicação, pelo mesmo meio de pagamento que usou. Podemos esperar pelas peças (ou pela prova de que as enviou) antes de reembolsar. As peças devem ser devolvidas no prazo de 14 dias a contar da comunicação, sem uso que vá além do necessário para as verificar. Os custos da devolução ficam a seu cargo.
 

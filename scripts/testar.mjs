@@ -126,5 +126,22 @@ teste('um parágrafo que é só um marcador fica num <p> (os portes, a identific
   }
 });
 
+/* (22 nov 2026, o Renato) A livre resolução diz o prazo e onde estão as condições, sem empurrar o cliente
+   para desistir: nada de «sem dar justificação», «sem indicar o motivo», «basta dizer-nos» nem «veja como».
+   O «sem demora injustificada» (o dever de quem devolve) é legítimo. */
+teste('a desistência sem frases que empurram o cliente para desistir (desistir, termos e perguntas frequentes)', () => {
+  const r = construir(conteudo('desistencia'));
+  assert.equal(r.codigo, 0, `não construiu\n${r.texto}`);
+  const main = (rel) => {
+    const html = fs.readFileSync(path.join(r.saida, rel, 'index.html'), 'utf8');
+    return html.slice(html.indexOf('<main'), html.indexOf('</main>'));
+  };
+  for (const rel of ['desistir', 'termos-e-condicoes', 'perguntas-frequentes']) {
+    assert.doesNotMatch(main(rel), /(?<!in)justifica|motivo|basta|vê como|veja como/i, `${rel}: uma frase que empurra para desistir`);
+  }
+  for (const rel of ['desistir', 'termos-e-condicoes']) assert.match(main(rel), /14 dias/, `${rel}: sem os 14 dias`);
+  assert.match(main('termos-e-condicoes'), /Para desistir, diga-nos pelo WhatsApp, por email/);
+});
+
 const segundos = ((Date.now() - comeco) / 1000).toFixed(1);
 console.log(`\n${falharam ? `${falharam} ${falharam === 1 ? 'teste falhou' : 'testes falharam'} (${passaram} passaram, ${segundos} s).` : `${passaram} ${passaram === 1 ? 'teste passou' : 'testes passaram'} (${segundos} s).`}`);
