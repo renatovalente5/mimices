@@ -72,6 +72,14 @@
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: calc(var(--topo) + 16px); }
 html:has(dialog[open]) { overflow: hidden; }
 body { margin: 0; background: var(--papel); color: var(--tinta); font: 400 1rem/1.65 var(--sans); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+
+/* A página acaba na última linha do rodapé: nada de faixa nem espaço vazio por baixo dele. Nas páginas curtas o
+   rodapé fica no fundo do ecrã e o espaço que sobra fica dentro da página. */
+body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+body > main { flex: 1 0 auto; }
+/* Em flex, a margem de baixo da última secção já não se junta à de cima do rodapé (12px, mais pequena): o rodapé
+   fica sem a dele, para o espaço entre os dois ser o mesmo. */
+body > main + .rodape { margin-top: 0; }
 img, picture, video, svg { display: block; max-width: 100%; }
 /* «hidden» vence sempre: uma classe com display (grid, flex) passava por cima dele (memória hidden-vs-display). */
 [hidden] { display: none !important; }
