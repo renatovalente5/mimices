@@ -2,7 +2,7 @@
 
 Loja da **Mimices** (Susana; Quinta do Conde e Azeitão, distrito de Setúbal): conjuntos de batismo
 personalizados (vela, toalha bordada, concha e caixa de madeira, nos tons de linho que a cliente
-escolhe), lembranças para os convidados e uma coleção de Natal.
+escolhe), lembranças para os convidados e acessórios para o batizado. A coleção de Natal saiu a 10 dez 2026 (está no histórico do git).
 
 **Não há pagamentos no site.** O carrinho junta as peças (com o tom de linho, as escolhas e o nome e a
 data de cada uma), soma os portes da entrega escolhida e acaba no WhatsApp, com a encomenda escrita
@@ -44,7 +44,7 @@ a variável `CLOUDFLARE_ACCOUNT_ID`).
 |---|---|
 | `content/site.json` | marca, contactos, dados legais, aviso do topo, **tons de linho**, zonas de entrega, portes, prazos, pagamento |
 | `content/produtos/*.json` | um ficheiro por artigo (o nome do ficheiro é o endereço) |
-| `content/categorias.json` | Batismo, Lembranças, Natal |
+| `content/categorias.json` | Batismo, Lembranças, Acessórios |
 | `content/inicio.json` | os textos e as fotografias da página inicial |
 | `content/paginas/*.md` | páginas de texto (sobre nós, como encomendar, legais…), com marcadores `{{…}}` |
 | `content/fotos.json` | texto alternativo e ponto de foco de cada fotografia |

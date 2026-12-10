@@ -176,7 +176,7 @@ export function loja(ctx, cat = null) {
   return {
     caminho,
     titulo: c ? c.titulo : 'Loja — conjuntos de batismo e lembranças personalizadas',
-    descricao: c ? textoSimples(c.resumo).slice(0, 158) : 'Conjuntos de batismo personalizados, lembranças para batizados, comunhões e casamentos, e a coleção de Natal, feitos à mão pela Mimices.',
+    descricao: c ? textoSimples(c.resumo).slice(0, 158) : 'Conjuntos de batismo personalizados e lembranças para batizados, comunhões e casamentos, feitos à mão pela Mimices.',
     jsonld: [m.ld, {
       '@context': 'https://schema.org', '@type': 'ItemList',
       itemListElement: lista.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: ctx.absoluto(`/produtos/${p.slug}/`), name: p.nome })),

@@ -143,10 +143,6 @@
     "alt": "Convites de batismo personalizados, com selo de lacre",
     "foco": "50% 50%"
   },
-  "decoracao-natal-familia": {
-    "alt": "Decoração de Natal em madeira com a frase «Família»",
-    "foco": "50% 50%"
-  },
   "disco-anjo-tomas": {
     "alt": "Lembrança de batismo em madeira gravada com um anjo, o nome Tomás e a data",
     "foco": "50% 50%"
@@ -157,14 +153,6 @@
   },
   "disco-letra-beatriz": {
     "alt": "Lembrança em madeira com a letra B em acrílico lilás e flores gravadas, para o batismo da Beatriz",
-    "foco": "50% 50%"
-  },
-  "enfeite-linho-bordado": {
-    "alt": "Enfeite de Natal em linho, bordado com o nome André e aro de madeira",
-    "foco": "50% 50%"
-  },
-  "enfeites-natal-nomes": {
-    "alt": "Enfeites de Natal com nomes, pendurados na árvore",
     "foco": "50% 50%"
   },
   "gesso-anjos-cartao": {
@@ -227,10 +215,6 @@
     "alt": "Porta-chaves em acrílico dourado e transparente, para a Primeira Comunhão",
     "foco": "50% 50%"
   },
-  "postal-natal-gesso": {
-    "alt": "Postal de Natal com um pendente em gesso perfumado",
-    "foco": "50% 50%"
-  },
   "toalha-frederica": {
     "alt": "Toalha de batismo bordada com «O meu batismo», o nome Frederica e a data",
     "foco": "50% 50%"
@@ -247,24 +231,8 @@
     "alt": "Os catorze tons de linho da Mimices para o batismo, de azul denim a azul bebé, e as sugestões para menino, menina e neutro",
     "foco": "50% 50%"
   },
-  "vela-advento-25-dias": {
-    "alt": "Vela do Advento com o presépio e o nome da família, junto à árvore de Natal",
-    "foco": "50% 50%"
-  },
-  "vela-natal-professora-pai-natal": {
-    "alt": "Vela de Natal com um Pai Natal ilustrado e o nome da professora",
-    "foco": "50% 50%"
-  },
-  "vela-natal-professora-presepio": {
-    "alt": "Vela de Natal com o presépio ilustrado e o nome da professora",
-    "foco": "50% 50%"
-  },
   "vela-toalha-beatriz-rosa": {
     "alt": "Vela e toalha de batismo em rosa, com flores secas, para a Beatriz",
-    "foco": "50% 50%"
-  },
-  "velas-advento-quatro-semanas": {
-    "alt": "Quatro velas do Advento ilustradas: esperança, paz, alegria e amor",
     "foco": "50% 50%"
   },
   "velas-quatro-cores": {
@@ -337,50 +305,6 @@
   },
   "jogo-do-galo-ilustrado": {
     "alt": "Jogo do galo em madeira com uma ilustração gravada e peças em acrílico branco",
-    "foco": "50% 50%"
-  },
-  "enfeites-e-guardanapos-bordados": {
-    "alt": "Guardanapos de linho e enfeites redondos de Natal bordados com os nomes",
-    "foco": "50% 50%"
-  },
-  "enfeite-rena-professora": {
-    "alt": "Enfeite de Natal em madeira, uma rena com uma mensagem para a professora",
-    "foco": "50% 50%"
-  },
-  "estrelas-natal-madeira": {
-    "alt": "Estrelas de Natal em madeira gravada, com o nome e uma fita às riscas para pendurar",
-    "foco": "50% 50%"
-  },
-  "iman-moldura-natal": {
-    "alt": "Íman de Natal em madeira com moldura para uma fotografia e um gorro do Pai Natal, gravado «Feliz Natal Avós»",
-    "foco": "50% 50%"
-  },
-  "enfeite-familia-globo": {
-    "alt": "Enfeite de Natal em madeira em forma de globo de neve, com a família gravada e «Feliz Natal»",
-    "foco": "50% 50%"
-  },
-  "decoracao-familia-presepio": {
-    "alt": "Decoração de Natal em arco, em acrílico, com o nome da família, uma estrela, uma vela e o presépio",
-    "foco": "50% 50%"
-  },
-  "guardanapos-linho-bordados": {
-    "alt": "Guardanapos de linho alentejano bordados com o nome e um ramo de azevinho",
-    "foco": "50% 50%"
-  },
-  "postal-natal-modelo-1": {
-    "alt": "Postal de Natal, modelo 1: asas em gesso com laço vermelho e «Feliz Natal»",
-    "foco": "50% 50%"
-  },
-  "postal-natal-modelo-2": {
-    "alt": "Postal de Natal, modelo 2: asas em gesso com laço vermelho e «Feliz Natal!»",
-    "foco": "50% 50%"
-  },
-  "postal-natal-modelo-3": {
-    "alt": "Postal de Natal, modelo 3: Pai Natal com a barba em gesso",
-    "foco": "50% 50%"
-  },
-  "postal-natal-modelo-4": {
-    "alt": "Postal de Natal, modelo 4: anjo em gesso com laço vermelho, em cartão de correio",
     "foco": "50% 50%"
   }
 }
