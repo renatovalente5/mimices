@@ -1,0 +1,20 @@
+{
+  "nome": "Vela Sopro de Desejos",
+  "fotos": [
+    "vela-da-vida-cf28a099"
+  ],
+  "resumo": "Vela dos desejos",
+  "descricao": "Uma vela que acompanha o bebé desde o primeiro aniversário com o sopro de um desejo até ao décimo oitavo aniversário",
+  "preco": 19,
+  "cores": false,
+  "personalizacao": {
+    "nome": true,
+    "data": false,
+    "frase": false
+  },
+  "quantidadeMinima": 1,
+  "categoria": "acessorios",
+  "novidade": true,
+  "publicado": true,
+  "ordem": 500
+}

@@ -1,0 +1,28 @@
+{
+  "nome": "Vela Sopro dos Desejos",
+  "nomeCurto": "Vela da Vida",
+  "fotos": [
+    "vela-sopro-dos-desejos-31147a9a"
+  ],
+  "resumo": "Uma vela que acompanha o bebé desde 1 anos para acender a cada aniversário com um sopro de desejo até ao décimo oitavo aniversário.",
+  "descricao": "Personalizada com:\n- Imagem ou moldura\n- Nome\n- Data de Nascimento ou frase\n- Verso da vela com os 18 desejos",
+  "preco": 19,
+  "medidas": [
+    {
+      "rotulo": "23",
+      "valor": "7"
+    }
+  ],
+  "cores": false,
+  "personalizacao": {
+    "nome": true,
+    "data": false,
+    "frase": false,
+    "rotuloNome": "Nome a gravar e data de nascimento"
+  },
+  "quantidadeMinima": 1,
+  "categoria": "acessorios",
+  "novidade": true,
+  "publicado": true,
+  "ordem": 500
+}
