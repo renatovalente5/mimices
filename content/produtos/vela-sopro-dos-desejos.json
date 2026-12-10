@@ -23,6 +23,6 @@
   "quantidadeMinima": 1,
   "categoria": "acessorios",
   "novidade": true,
-  "publicado": true,
+  "publicado": false,
   "ordem": 500
 }
