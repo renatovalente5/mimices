@@ -12,7 +12,7 @@
 #
 # Até 16 out 2026 publicava a pré-visualização no GitHub Pages (renatovalente5.github.io/mimices,
 # com --base=/mimices). Os termos do Pages não deixam lá uma loja: a pré-visualização reencaminha
-# agora para o domínio (reencaminhar-pre-visualizacao.yml).
+# agora para o domínio pelo 404.html de renatovalente5.github.io (desde 15 dez 2026).
 #
 # O PAINEL (renatovalente5/mimices-painel) acompanha este workflow: o job «publicar» acabado bem
 # quer dizer «publicado»; o nome do passo que falha aparece à dona (por isso os nomes são em
