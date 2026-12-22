@@ -37,4 +37,4 @@ Pode, mas tire antes o laço, a corda e as flores, que são decoração e ardem.
 
 ## Posso devolver?
 
-As peças personalizadas (com o nome, a data ou as cores que escolheu) são feitas só para si e não têm o direito de desistir da compra. Se a peça tiver um defeito, a garantia aplica-se sempre. [Ler os termos e condições](/termos-e-condicoes/).
+As peças personalizadas (com o nome ou a data que escolheu) são feitas só para si e não têm o direito de desistir da compra. Se a peça tiver um defeito, a garantia aplica-se sempre. [Ler os termos e condições](/termos-e-condicoes/).
