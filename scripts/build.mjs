@@ -344,7 +344,7 @@ function resolverMarcadores(fonte, onde) {
        repositório público. */
     'privacidade.destinatarios': () => guardar(pecaLegal('privacidade-destinatarios', destinatariosComExtras()), true),
     'privacidade.prazos': () => guardar(pecaLegal('privacidade-prazos', `<ul>${[
-      'Pedidos de informação que não chegam a encomenda: 12 meses depois da última mensagem.',
+      'Pedidos de informação que não chegam a encomenda: enquanto fizerem falta para responder.',
       'Conversas e dados de uma encomenda: enquanto forem precisos para ela e para a garantia, até 3 anos depois da entrega.',
       // Sem atividade aberta não há faturas (8 nov 2026): o prazo fiscal de 10 anos (PRAZOS_LEGAIS.encomendas) volta quando houver.
       PRAZOS_LEGAIS.registosTecnicos.texto,
