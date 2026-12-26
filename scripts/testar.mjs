@@ -14,6 +14,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { esc } from '../src/templates/util.mjs';
+import { conferirAssinatura } from '../src/assinatura-r-digital.mjs';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const comeco = Date.now();
@@ -204,6 +205,7 @@ teste('o que fica vazio não deixa um sítio vazio, nem pára a publicação: o 
   assert.ok(termos.includes('Portugal Continental: 4,80\u00a0€; Madeira e Açores: a confirmar.'), 'os portes por dizer');
   const inicio = ler(r, '');
   assert.ok(!inicio.includes('rodape__frase') && !inicio.includes('class="redes'), 'o rodapé tem um sítio vazio');
+  assert.deepEqual(conferirAssinatura(inicio), []);
   assert.ok(!ler(r, `produtos/${UM}`).includes('class="relacionados"'), '«Também lhe pode interessar» sem nada');
   const vazia = JSON.parse(fs.readFileSync(path.join(dir, 'categorias.json'), 'utf8')).map((c) => c.slug).find((s) => s !== cat);
   if (vazia) {

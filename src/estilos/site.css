@@ -713,7 +713,7 @@ dialog::backdrop { background: rgba(46, 42, 40, .45); }
 .rodape__local { display: inline-flex; align-items: center; gap: .6em; min-height: 40px; font-size: .9375rem; }
 /* a linha legal: no telemóvel as ligações em duas colunas, o botão do livro e os direitos por baixo; do
    tablet para cima o botão à direita; a partir de 1200 px tudo numa linha */
-.rodape__fim { width: min(100% - 2 * var(--margem), var(--largura)); margin-inline: auto; padding: 20px 0 calc(28px + env(safe-area-inset-bottom)); background: var(--pesponto) top left / 12px 2px repeat-x; display: grid; grid-template-areas: "legal" "direitos"; justify-items: start; gap: 16px; font-size: .8125rem; color: var(--tinta-2); }
+.rodape__fim { width: min(100% - 2 * var(--margem), var(--largura)); margin-inline: auto; padding: 20px 0 28px; background: var(--pesponto) top left / 12px 2px repeat-x; display: grid; grid-template-areas: "legal" "direitos"; justify-items: start; gap: 16px; font-size: .8125rem; color: var(--tinta-2); }
 .rodape__legal { grid-area: legal; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; width: 100%; }
 .rodape__direitos { grid-area: direitos; margin: 0; }
 @media (min-width: 700px) {
@@ -725,6 +725,7 @@ dialog::backdrop { background: rgba(46, 42, 40, .45); }
 }
 .rodape__legal a { display: inline-flex; align-items: center; min-height: 36px; color: var(--tinta-2); text-decoration: none; }
 @media (hover: hover) { .rodape__legal a:hover { color: var(--tinta); text-decoration: underline; } }
+.assinatura-rd { color: var(--tinta-2); font-size: .8125rem; }
 /* O Livro de Reclamações (legal-comum, variante discreta): na linha das ligações legais, com a letra e a
    cor das vizinhas (.rodape__legal a); só o ícone o distingue. */
 .redes { list-style: none; margin: 14px 0 0; padding: 0; display: flex; gap: 8px; }
@@ -761,3 +762,19 @@ dialog::backdrop { background: rgba(46, 42, 40, .45); }
   .destinatarios td:first-child { font-weight: 600; }
 }
 /* A frase da privacidade junto do carrinho. */
+
+/* ——— assinatura-r-digital 1.2.0: vem de ~/Websites/_ferramentas/assinatura-r-digital; atualiza-se com o instalar.mjs de lá ——— */
+/* A cor e o tamanho das letras são os do «©» de cada site: dão-se em .assinatura-rd, na folha dele. O fundo é um véu por cima da cor do rodapé. */
+.assinatura-rd { display: flex; justify-content: center; padding-bottom: env(safe-area-inset-bottom); text-transform: none; white-space: nowrap; background: rgb(0 0 0 / .05); background: color-mix(in srgb, currentColor 9%, transparent); }
+.assinatura-rd--escuro { background: rgb(0 0 0 / .22); }
+.assinatura-rd--preto { background: rgb(255 255 255 / .08); }
+.assinatura-rd.assinatura-rd .assinatura-rd__ligacao { display: inline-flex; align-items: baseline; column-gap: .5em; min-height: 48px; margin: 0; padding: 0 16px; color: inherit; font: inherit; line-height: 1.4; letter-spacing: inherit; text-decoration: none; }
+.assinatura-rd.assinatura-rd .assinatura-rd__logotipo { flex: none; width: 76.4px; height: 16px; margin: 15px 0 0; overflow: visible; color: inherit; }
+.assinatura-rd.assinatura-rd .assinatura-rd__ligacao:focus-visible { outline-offset: -6px; }
+/* só no iPhone, posta pelo assinatura.js: a cor da faixa segue por trás da barra do Safari */
+.assinatura-rd { isolation: isolate; }
+.assinatura-rd.assinatura-rd .assinatura-rd__ligacao { position: relative; z-index: 1; } /* as letras ficam por cima da tira */
+.assinatura-rd__tira { position: fixed; right: 0; bottom: 0; left: 0; height: 8px; visibility: hidden; pointer-events: none; }
+@media print { .assinatura-rd__tira { display: none; } }
+@media (hover: hover) { .assinatura-rd .assinatura-rd__ligacao:hover span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; } }
+/* ——— fim da assinatura-r-digital ——— */

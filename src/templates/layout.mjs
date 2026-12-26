@@ -4,6 +4,7 @@
 import { esc, numeroWhatsApp } from './util.mjs';
 import { icones } from './icones.mjs';
 import { categoriasEmMancha, livroBotao } from './componentes.mjs';
+import { assinatura } from '../assinatura-r-digital.mjs';
 
 function logotipo(ctx, { alto = 64, classe = 'logo' } = {}) {
   const l = ctx.manifesto.logo;
@@ -149,6 +150,7 @@ function rodape(ctx) {
       <li>${livroBotao()}</li>
     </ul>
   </div>
+  ${assinatura()}
 </footer>`;
 }
 
