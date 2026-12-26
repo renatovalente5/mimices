@@ -160,13 +160,17 @@ function comArtigos(nome) {
   return { dir, cat, slugs };
 }
 
-teste('uma ligação para um artigo que saiu do site (numa descrição, numa categoria, no aviso do topo, no botão da capa e numa página de texto) deixa só as palavras, e não pára a publicação; um «{{», um «NaN» e um «## Carrinho» dela também não', () => {
+teste('uma ligação para um artigo que saiu do site (numa descrição, numa categoria, no aviso do topo, no botão da capa, numa página de texto, no prazo, no pagamento, no levantamento e no IVA) deixa só as palavras, e não pára a publicação; um «{{», um «NaN» e um «## Carrinho» dela também não', () => {
   const { dir, cat, slugs: [UM, DOIS] } = comArtigos('ligacoes');
   const texto = `Veja [a que saiu](/produtos/${DOIS}/), [a que nunca houve](/nada/) e [a loja](/loja/).`;
   json(dir, `produtos/${DOIS}.json`, (a) => { a.publicado = false; });
   json(dir, `produtos/${UM}.json`, (a) => { a.nome = 'Boneca NaNa'; a.descricao = `${texto}\n\n## Carrinho\n\nUma chaveta {{ sozinha, e {{nome}}.`; });
   json(dir, 'categorias.json', (c) => { c[0].resumo = texto; });
-  json(dir, 'site.json', (s) => { s.aviso = { texto: 'Aviso de ensaio', ate: '', ligacao: `/produtos/${DOIS}/` }; });
+  const comSinais = (n) => `${n}: ${texto} Feito & entregue com "amor" <3.`;
+  json(dir, 'site.json', (s) => {
+    s.aviso = { texto: 'Aviso de ensaio', ate: '', ligacao: `/produtos/${DOIS}/` };
+    Object.assign(s.entrega, { prazo: comSinais('Prazo'), pagamento: comSinais('Pagamento'), levantamento: comSinais('Levantamento') }); s.empresa.iva = comSinais('IVA');
+  });
   json(dir, 'inicio.json', (h) => { h.capa.ligacao = `/produtos/${DOIS}/`; });
   fs.appendFileSync(path.join(dir, 'paginas/garantia.md'), `\n\nVeja [esta peça](/produtos/${DOIS}/).\n`);
   const r = construir(dir);
@@ -179,6 +183,7 @@ teste('uma ligação para um artigo que saiu do site (numa descrição, numa cat
   assert.match(inicio, /<div class="aviso"><p>Aviso de ensaio<\/p><\/div>/);
   assert.match(inicio, /<a class="[^"]*capa__botao" href="\/loja\/">/);
   assert.ok(ler(r, 'garantia').includes('Veja esta peça.'), 'a página de texto');
+  for (const [rel, nomes] of [['como-encomendar', ['Prazo', 'Pagamento', 'Levantamento']], ['termos-e-condicoes', ['Prazo', 'Pagamento', 'IVA']]]) for (const n of nomes) assert.ok(ler(r, rel).includes(`${n}: Veja a que saiu, a que nunca houve e <a href="/loja/">a loja</a>. Feito &amp; entregue com &quot;amor&quot; &lt;3.`), `${rel}: ${n}, e os sinais escapados uma vez`);
   // numa página do Renato, um endereço que nunca houve continua a parar a construção
   fs.appendFileSync(path.join(dir, 'paginas/garantia.md'), '\n\n[Nada](/nada/)\n');
   const mau = construir(dir);

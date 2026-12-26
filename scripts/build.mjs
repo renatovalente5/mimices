@@ -21,7 +21,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { esc, euros, hojeEmLisboa, markdown, numeroWhatsApp, numeroLegivel, custoChamada, notaChamada, moradaCompleta, quantosTons } from '../src/templates/util.mjs';
+import { esc, euros, hojeEmLisboa, markdown, numeroWhatsApp, numeroLegivel, custoChamada, notaChamada, moradaCompleta, quantosTons, semLigacoesPartidas } from '../src/templates/util.mjs';
 import { pagina } from '../src/templates/layout.mjs';
 import * as R from '../src/lib/regras.mjs';
 import * as paginas from '../src/templates/paginas.mjs';
@@ -330,9 +330,11 @@ function resolverMarcadores(fonte, onde) {
      ficam dentro dele (um parágrafo que era só «{{portes}}» saía sem <p> e colava-se ao seguinte). */
   const tokens = [];
   const guardar = (html, bloco = false) => { tokens.push({ html, bloco }); return `\u0000${tokens.length - 1}\u0000`; };
+  /* O que é da loja entra tal e qual, e é o markdown da página que o escapa (escapado aqui também, um «&» saía «&amp;»). */
+  const daLoja = (t) => semLigacoesPartidas(t, ctx.existe);
   const valores = {
-    marca: () => esc(site.marca),
-    localidade: () => esc(site.local.localidade),
+    marca: () => site.marca,
+    localidade: () => site.local.localidade,
     email: () => (c.email ? guardar(`<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`) : guardar(ctx.marcador('o email'))),
     // o WhatsApp só como ligação, sem o número (o Renato, 17 out 2026); o telefone com o número e a nota
     whatsapp: () => (c.whatsapp ? guardar(`<a href="https://wa.me/${numero}">WhatsApp</a>`) : guardar(`WhatsApp ${ctx.marcador('o número')}`)),
@@ -340,10 +342,10 @@ function resolverMarcadores(fonte, onde) {
     // o email, o WhatsApp e o telefone, quando o há (o painel deixa-o vazio)
     contactos: () => [valores.email(), valores.whatsapp(), R.numeroPortugues(c.telefone) ? `telefone ${valores.telefone()}` : ''].filter(Boolean).join(' · '),
     'empresa.identificacao': () => guardar(identificacao()),
-    'empresa.iva': () => (site.empresa.iva ? esc(site.empresa.iva) : ''), // sem atividade não há IVA a declarar
-    prazo: () => (site.entrega.prazo ? esc(site.entrega.prazo) : guardar(ctx.marcador('quanto tempo leva a fazer e a entregar uma peça'))),
-    pagamento: () => (site.entrega.pagamento ? esc(site.entrega.pagamento) : guardar(ctx.marcador('as formas de pagamento (MB WAY, transferência, no levantamento…)'))),
-    levantamento: () => esc(site.entrega.levantamento || ''),
+    'empresa.iva': () => daLoja(site.empresa.iva), // sem atividade não há IVA a declarar
+    prazo: () => (site.entrega.prazo ? daLoja(site.entrega.prazo) : guardar(ctx.marcador('quanto tempo leva a fazer e a entregar uma peça'))),
+    pagamento: () => (site.entrega.pagamento ? daLoja(site.entrega.pagamento) : guardar(ctx.marcador('as formas de pagamento (MB WAY, transferência, no levantamento…)'))),
+    levantamento: () => daLoja(site.entrega.levantamento),
     portes: () => guardar(textoPortes()),
     tons: () => quantosTons((site.cores || []).length), // «catorze tons»: os de agora
     botoesDesistencia: () => guardar(botoesDesistencia(), true),

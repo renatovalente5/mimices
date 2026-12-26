@@ -45,13 +45,16 @@ function idDoTitulo(t, ids) {
   ids.add(id);
   return id;
 }
-/* `existe` (o ctx.existe do gerador): uma ligação para dentro do site que não vai dar a página nenhuma (um artigo
-   que saiu do site) deixa lá só as palavras. `ids`: os que a página já tem, para um título nunca repetir um deles;
-   `false`, os títulos não levam id. */
+/** O texto sem as ligações para dentro do site que não vão dar a página nenhuma (um artigo que saiu): ficam lá só as
+    palavras. `existe` é o ctx.existe do gerador. */
+export const semLigacoesPartidas = (t, existe) => String(t ?? '')
+  .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (todo, palavras, destino) => (/^(https?:\/\/|mailto:|tel:|#)/.test(destino) || existe(destino) ? todo : palavras));
+/* `existe`: as ligações partidas deixam só as palavras (em cima). `ids`: os que a página já tem, para um título nunca repetir
+   um deles; `false`, os títulos não levam id. */
 export function markdown(src, url = (u) => u, { existe = null, ids: jaHa = [] } = {}) {
   const ids = new Set(jaHa || []);
-  const inline = (s) => emLinha(s, url, existe);
-  const linhas = String(src || '').replace(/\r/g, '').split('\n');
+  const inline = (s) => emLinha(s, url);
+  const linhas = (existe ? semLigacoesPartidas(src, existe) : String(src || '')).replace(/\r/g, '').split('\n');
   const out = [];
   let para = [];
   let lista = null;
@@ -97,14 +100,12 @@ export function textoSimples(src) {
   return b.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\*\*?([^*]+)\*\*?/g, '$1').replace(/^#{1,4}\s+/gm, '').replace(/\s+/g, ' ').trim();
 }
 
-function emLinha(s, url, existe) {
+function emLinha(s, url) {
   let r = esc(s);
   r = r.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, texto, destino) => {
     const d = destino.replace(/&amp;/g, '&');
     const externo = /^https?:\/\//.test(d);
-    const deFora = externo || /^(mailto|tel):/.test(d) || d.startsWith('#');
-    if (!deFora && existe && !existe(d)) return texto;
-    const href = deFora ? d : url(d);
+    const href = externo || /^(mailto|tel):/.test(d) || d.startsWith('#') ? d : url(d);
     return `<a href="${esc(href)}"${externo ? ' target="_blank" rel="noopener"' : ''}>${texto}</a>`;
   });
   r = r.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
