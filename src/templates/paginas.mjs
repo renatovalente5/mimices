@@ -1,6 +1,6 @@
 // As páginas do site. Cada função devolve { caminho, titulo, descricao, conteudo, ... } e o
 // build.mjs veste-a com a moldura (layout.mjs).
-import { esc, euros, precoDe, markdown, inline, textoSimples, numeroWhatsApp, numeroLegivel, notaChamada, moradaCompleta } from './util.mjs';
+import { esc, euros, precoDe, markdown, textoSimples, numeroWhatsApp, numeroLegivel, notaChamada, moradaCompleta, quantosTons } from './util.mjs';
 import { icones } from './icones.mjs';
 import { numeroPortugues, opcoesDe, personalizacaoDe, quantidadeMinimaDe, temSuplementos } from '../lib/regras.mjs';
 import { imagem, preco, cartaoProduto, migalhas, botaoSeta, desconto, promocaoAte, cabecaDePagina, categoriasEmMancha, convite, promocaoNota } from './componentes.mjs';
@@ -8,6 +8,9 @@ import { categoriasComArtigos } from './layout.mjs';
 
 const produtosDe = (ctx, cat) => ctx.produtos.filter((p) => p.categoria === cat);
 const categoriaDe = (ctx, slug) => ctx.categorias.find((c) => c.slug === slug);
+/* O Markdown que vem do painel (a descrição de um artigo, o texto de uma categoria): uma ligação para um artigo que
+   saiu do site deixa só as palavras, e os títulos não levam id (um «## Carrinho» repetia o da gaveta do carrinho). */
+const DO_PAINEL = (ctx) => ({ existe: ctx.existe, ids: false });
 const paragrafos = (t) => String(t || '').split(/\n{2,}/).map((p) => p.trim()).filter(Boolean).map((p) => `<p>${esc(p)}</p>`).join('');
 
 /* A primeira frase do prazo de produção (mostra-se na ficha e no carrinho): «Cada conjunto fica
@@ -55,7 +58,7 @@ export function inicio(ctx) {
   <div class="capa__veu"></div>
   <div class="capa__palavras">
     <h1 class="capa__titulo" id="capa-titulo">${esc(h.capa.titulo)}</h1>
-    <a class="botao botao--cheio capa__botao" href="${ctx.url(h.capa.ligacao || '/loja/')}">${esc(h.capa.botao)}</a>
+    <a class="botao botao--cheio capa__botao" href="${ctx.url(ctx.existe(h.capa.ligacao) ? h.capa.ligacao : '/loja/')}">${esc(h.capa.botao)}</a>
   </div>
   ${f ? `<button class="capa__pausa" type="button" aria-pressed="false" data-filme-botao hidden>${icones.pausa}<span class="visualmente-escondido">Parar o filme</span></button>` : ''}
 </section>`;
@@ -116,16 +119,18 @@ function sugestoes(ctx) {
 }
 
 export function tonsDeLinho(ctx) {
+  const n = (ctx.site.cores || []).length;
+  const tons = quantosTons(n);
   const m = migalhas(ctx, [{ nome: 'Início', caminho: '/' }, { nome: 'Tons de linho', caminho: '/tons-de-linho/' }]);
   const conteudo = `<div class="contentor tons-pagina">
-  ${cabecaDePagina(ctx, { migalhas: m.html, titulo: 'Tons de linho', sub: `${(ctx.site.cores || []).length === 14 ? 'Catorze' : (ctx.site.cores || []).length} tons para os laços e os bordados.` })}
+  ${cabecaDePagina(ctx, { migalhas: m.html, titulo: 'Tons de linho', sub: `${tons.charAt(0).toUpperCase()}${tons.slice(1)} para os laços e os bordados.` })}
   <p class="tons-pagina__intro">Escolha pelo número, ao encomendar. As cores no ecrã são aproximadas: se tiver dúvidas, pergunte-nos pelo WhatsApp e mostramos o linho.</p>
   ${amostras(ctx, { grandes: true })}
   ${sugestoes(ctx)}
   ${ctx.fotos['tons-de-linho'] ? `<figure class="tons-pagina__quadro">${imagem(ctx, 'tons-de-linho', { tamanhos: '(min-width: 900px) 640px, 100vw' })}<figcaption>O quadro dos tons, como o publicámos no Instagram.</figcaption></figure>` : ''}
   ${convite(ctx)}
 </div>`;
-  return { caminho: '/tons-de-linho/', titulo: 'Tons de linho para o batismo', descricao: `Os ${(ctx.site.cores || []).length} tons de linho da ${ctx.site.marca} para os laços das velas, das conchas e o bordado das toalhas de batismo, com sugestões para menino, menina e neutro.`, jsonld: [m.ld], conteudo };
+  return { caminho: '/tons-de-linho/', titulo: 'Tons de linho para o batismo', descricao: `${n === 1 ? 'O tom' : `Os ${n} tons`} de linho da ${ctx.site.marca} para os laços das velas, das conchas e o bordado das toalhas de batismo, com sugestões para menino, menina e neutro.`, jsonld: [m.ld], conteudo };
 }
 
 export function organizacao(ctx) {
@@ -167,14 +172,15 @@ export function loja(ctx, cat = null) {
       return `<li><a class="chip" href="${href}"${atual ? ' aria-current="page"' : ''}><span>${esc(k.nome)}</span><span class="chip__n">${k.n}</span></a></li>`;
     }).join('');
   const conteudo = `<div class="contentor loja">
-  ${cabecaDePagina(ctx, { migalhas: m.html, titulo: c ? c.titulo : 'Loja', extra: c ? `<div class="cabeca__texto">${markdown(c.resumo, ctx.url)}</div>` : `<p class="cabeca__texto">${esc(TEXTO_LOJA)}</p>` })}
+  ${cabecaDePagina(ctx, { migalhas: m.html, titulo: c ? c.titulo : 'Loja', extra: c ? `<div class="cabeca__texto">${markdown(c.resumo, ctx.url, DO_PAINEL(ctx))}</div>` : `<p class="cabeca__texto">${esc(TEXTO_LOJA)}</p>` })}
   <nav class="chips" aria-label="Categorias"><ul>${chips}</ul></nav>
-  <div class="grelha">
+  ${lista.length ? `<div class="grelha">
     ${lista.map((p) => cartaoProduto(ctx, p, { titulo: 'h2' })).join('\n')}
-  </div>
+  </div>` : `<p class="loja__vazia">De momento não temos artigos aqui. <a href="${ctx.url('/loja/')}">Ver toda a loja</a></p>`}
 </div>`;
   return {
     caminho,
+    indexar: lista.length > 0,
     titulo: c ? c.titulo : 'Loja — conjuntos de batismo e lembranças personalizadas',
     descricao: c ? textoSimples(c.resumo).slice(0, 158) : 'Conjuntos de batismo personalizados e lembranças para batizados, comunhões e casamentos, feitos à mão pela Mimices.',
     jsonld: [m.ld, {
@@ -247,7 +253,7 @@ export function produto(ctx, p) {
   const blocoCores = p.cores && cores.length ? `<fieldset class="campo cores" data-cores>
     <legend>Tom de linho <span class="cores__escolhido" data-cor-nome aria-hidden="true"></span></legend>
     <div class="cores__lista">${cores.map((k) => `<label class="cor"><input type="radio" name="cor" value="${k.numero}" required data-nome="${esc(k.nome)}"><span class="cor__amostra" style="--cor:${esc(k.hex)}" aria-hidden="true">${icones.certo}</span><span class="cor__dica" aria-hidden="true">${k.numero} · ${esc(nomeCurtoDaCor(k.nome))}</span><span class="visualmente-escondido">${k.numero} · ${esc(k.nome)}</span></label>`).join('')}</div>
-    <p class="campo__ajuda"><a href="${ctx.url('/tons-de-linho/')}">Ver os 14 tons com o nome</a> · as cores no ecrã são aproximadas.</p>
+    <p class="campo__ajuda"><a href="${ctx.url('/tons-de-linho/')}">${cores.length === 1 ? 'Ver o tom com o nome' : `Ver os ${cores.length} tons com o nome`}</a> · as cores no ecrã são aproximadas.</p>
   </fieldset>` : '';
 
   /* As escolhas (o desenho da caixa, o acrílico…): nenhuma marcada à partida, porque mudam a peça
@@ -345,7 +351,7 @@ export function produto(ctx, p) {
       <h1 class="produto__nome">${esc(p.nome)}</h1>
       ${preco(ctx, p, { grande: true })}
       ${promocaoNota(ctx, p)}
-      <div class="produto__resumo">${markdown(p.descricao, ctx.url)}</div>
+      <div class="produto__resumo">${markdown(p.descricao, ctx.url, DO_PAINEL(ctx))}</div>
       ${inclui}
       ${form}
       ${infoLegal}
@@ -353,10 +359,10 @@ export function produto(ctx, p) {
       ${acordeoes}
     </div>
   </div>
-  <section class="relacionados" aria-labelledby="rel-titulo">
+  ${relacionados.length ? `<section class="relacionados" aria-labelledby="rel-titulo">
     <h2 id="rel-titulo" class="titulo-seccao"><span class="na-mancha">Também lhe pode interessar</span></h2>
     <div class="grelha">${relacionados.map((x) => cartaoProduto(ctx, x)).join('\n')}</div>
-  </section>
+  </section>` : ''}
 </div>`;
 
   const ldProduto = {
@@ -469,14 +475,15 @@ export function carrinho(ctx) {
    são legais acabam com o convite (WhatsApp e loja). */
 const ICONE_DA_NOTA = { pagamento: 'cartao', prazos: 'relogio', prazo: 'relogio', levantamento: 'local', entrega: 'camiao' };
 const chaveDe = (t) => textoSimples(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
-// O HTML do Markdown partido pelos <h2>: o que vem antes e cada secção (id, título, corpo).
+// O HTML do Markdown partido pelos <h2>: o que vem antes e cada secção (id, título, corpo). Uma sem nada por baixo (o
+// «Levantamento», quando o painel o deixa vazio) não aparece.
 function seccoes(html) {
   const partes = html.split(/(?=<h2[ >])/);
   const intro = partes.length && !partes[0].startsWith('<h2') ? partes.shift().trim() : '';
   return { intro, lista: partes.map((x) => {
     const m = /^<h2(?: id="([^"]*)")?>([\s\S]*?)<\/h2>([\s\S]*)$/.exec(x.trim());
     return m ? { id: m[1] || '', titulo: m[2], corpo: m[3].trim() } : { id: '', titulo: '', corpo: x };
-  }) };
+  }).filter((x) => x.corpo) };
 }
 function comoPassos(html) {
   const { intro, lista } = seccoes(html);
@@ -563,5 +570,3 @@ const linhasDe = (v) => String(typeof v === 'string' ? v : '').split(/\n+/).map(
 export const avisosDoArtigo = (p) => linhasDe(p.avisos);
 export const perigosDoArtigo = (p) => linhasDe(p.perigos);
 
-// usada pelo build para as páginas de texto com o quadro dos portes
-export { inline };

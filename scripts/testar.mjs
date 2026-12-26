@@ -130,7 +130,10 @@ teste('um parágrafo que é só um marcador fica num <p> (os portes, a identific
    para desistir: nada de «sem dar justificação», «sem indicar o motivo», «basta dizer-nos» nem «veja como».
    O «sem demora injustificada» (o dever de quem devolve) é legítimo. */
 teste('a desistência sem frases que empurram o cliente para desistir (desistir, termos e perguntas frequentes)', () => {
-  const r = construir(conteudo('desistencia'));
+  const dir = conteudo('desistencia');
+  // (o prazo, o pagamento e o levantamento entram nestas páginas, e são o que a Susana lá escrever)
+  json(dir, 'site.json', (s) => { Object.assign(s.entrega, { prazo: PRAZO, pagamento: PAGAMENTO, levantamento: '' }); s.empresa.iva = ''; });
+  const r = construir(dir);
   assert.equal(r.codigo, 0, `não construiu\n${r.texto}`);
   const main = (rel) => {
     const html = fs.readFileSync(path.join(r.saida, rel, 'index.html'), 'utf8');
@@ -141,6 +144,80 @@ teste('a desistência sem frases que empurram o cliente para desistir (desistir,
   }
   for (const rel of ['desistir', 'termos-e-condicoes']) assert.match(main(rel), /14 dias/, `${rel}: sem os 14 dias`);
   assert.match(main('termos-e-condicoes'), /Para desistir, diga-nos pelo WhatsApp, por email/);
+});
+
+// ---------------------------------------------------------------- o que se muda no painel
+console.log('o que a Susana escreve, esconde e deixa vazio no painel');
+const ler = (r, rel) => fs.readFileSync(path.join(r.saida, rel, 'index.html'), 'utf8');
+/* O conteúdo de que estes testes precisam: três artigos no site, com nome, preço e fotografia, na mesma categoria. → { dir, cat, slugs } */
+function comArtigos(nome) {
+  const dir = conteudo(nome);
+  const cat = JSON.parse(fs.readFileSync(path.join(dir, 'categorias.json'), 'utf8'))[0].slug;
+  const foto = Object.keys(JSON.parse(fs.readFileSync(path.join(dir, 'fotos.json'), 'utf8'))).find((f) => fs.existsSync(path.join(RAIZ, 'media/fotos', `${f}.jpg`)));
+  const slugs = ['ensaio-um', 'ensaio-dois', 'ensaio-tres'];
+  for (const s of slugs) fs.writeFileSync(path.join(dir, 'produtos', `${s}.json`), `${JSON.stringify({ nome: `Peça de ${s}`, categoria: cat, resumo: 'Uma peça de ensaio.', descricao: 'Só dos testes.', preco: 5, fotos: [foto] }, null, 2)}\n`);
+  json(dir, 'site.json', (s) => { Object.assign(s.entrega, { prazo: PRAZO, pagamento: PAGAMENTO }); });
+  return { dir, cat, slugs };
+}
+
+teste('uma ligação para um artigo que saiu do site (numa descrição, numa categoria, no aviso do topo, no botão da capa e numa página de texto) deixa só as palavras, e não pára a publicação; um «{{», um «NaN» e um «## Carrinho» dela também não', () => {
+  const { dir, cat, slugs: [UM, DOIS] } = comArtigos('ligacoes');
+  const texto = `Veja [a que saiu](/produtos/${DOIS}/), [a que nunca houve](/nada/) e [a loja](/loja/).`;
+  json(dir, `produtos/${DOIS}.json`, (a) => { a.publicado = false; });
+  json(dir, `produtos/${UM}.json`, (a) => { a.nome = 'Boneca NaNa'; a.descricao = `${texto}\n\n## Carrinho\n\nUma chaveta {{ sozinha, e {{nome}}.`; });
+  json(dir, 'categorias.json', (c) => { c[0].resumo = texto; });
+  json(dir, 'site.json', (s) => { s.aviso = { texto: 'Aviso de ensaio', ate: '', ligacao: `/produtos/${DOIS}/` }; });
+  json(dir, 'inicio.json', (h) => { h.capa.ligacao = `/produtos/${DOIS}/`; });
+  fs.appendFileSync(path.join(dir, 'paginas/garantia.md'), `\n\nVeja [esta peça](/produtos/${DOIS}/).\n`);
+  const r = construir(dir);
+  assert.equal(r.codigo, 0, `não construiu\n${r.texto}`);
+  const ficha = ler(r, `produtos/${UM}`);
+  for (const [onde, html] of [['a ficha', ficha], ['a categoria', ler(r, `loja/${cat}`)]]) assert.ok(html.includes('Veja a que saiu, a que nunca houve e <a href="/loja/">a loja</a>.'), `${onde}: as ligações`);
+  const ids = [...ficha.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(ids.filter((id, i) => ids.indexOf(id) !== i), [], 'um id repetido na ficha');
+  const inicio = ler(r, '');
+  assert.match(inicio, /<div class="aviso"><p>Aviso de ensaio<\/p><\/div>/);
+  assert.match(inicio, /<a class="[^"]*capa__botao" href="\/loja\/">/);
+  assert.ok(ler(r, 'garantia').includes('Veja esta peça.'), 'a página de texto');
+  // numa página do Renato, um endereço que nunca houve continua a parar a construção
+  fs.appendFileSync(path.join(dir, 'paginas/garantia.md'), '\n\n[Nada](/nada/)\n');
+  const mau = construir(dir);
+  assert.ok(mau.codigo !== 0 && /garantia\/index\.html: ligação partida: \/nada\//.test(mau.texto), `não parou\n${mau.texto}`);
+});
+
+teste('o que fica vazio não deixa um sítio vazio, nem pára a publicação: o telefone, os portes de uma zona, o levantamento, a frase do rodapé, as redes e uma categoria sem artigos (que sai também do Google); e um artigo sozinho não promete outros', () => {
+  const { dir, cat, slugs: [UM, ...outros] } = comArtigos('vazios');
+  for (const f of fs.readdirSync(path.join(dir, 'produtos'))) if (f !== `${UM}.json`) json(dir, `produtos/${f}`, (a) => { a.publicado = false; });
+  assert.equal(outros.length, 2);
+  json(dir, 'site.json', (s) => { s.assinatura = ''; s.entrega.levantamento = ''; s.entrega.portes = { continente: 4.8, ilhas: null, gratisAPartirDe: null }; Object.assign(s.contactos, { telefone: '', instagram: '', facebook: '' }); });
+  const r = construir(dir, ['--producao']);
+  assert.equal(r.codigo, 0, `não construiu\n${r.texto}`);
+  assert.doesNotMatch(ler(r, 'como-encomendar'), /<h2[^>]*>Levantamento<\/h2>/);
+  assert.match(ler(r, 'como-encomendar'), /<h2[^>]*>Pagamento<\/h2>/);
+  const termos = ler(r, 'termos-e-condicoes');
+  assert.match(termos, /<p>Contactos: <a href="mailto:[^"]*">[^<]*<\/a> · <a href="https:\/\/wa\.me\/\d+">WhatsApp<\/a>\.<\/p>/);
+  assert.ok(termos.includes('Portugal Continental: 4,80\u00a0€; Madeira e Açores: a confirmar.'), 'os portes por dizer');
+  const inicio = ler(r, '');
+  assert.ok(!inicio.includes('rodape__frase') && !inicio.includes('class="redes'), 'o rodapé tem um sítio vazio');
+  assert.ok(!ler(r, `produtos/${UM}`).includes('class="relacionados"'), '«Também lhe pode interessar» sem nada');
+  const vazia = JSON.parse(fs.readFileSync(path.join(dir, 'categorias.json'), 'utf8')).map((c) => c.slug).find((s) => s !== cat);
+  if (vazia) {
+    const html = ler(r, `loja/${vazia}`);
+    assert.match(html, /<p class="loja__vazia">De momento não temos artigos aqui\. <a href="\/loja\/">Ver toda a loja<\/a><\/p>/);
+    assert.ok(html.includes('<meta name="robots" content="noindex">') && !fs.readFileSync(path.join(r.saida, 'sitemap.xml'), 'utf8').includes(`/loja/${vazia}/`), 'a categoria vazia está no Google');
+    assert.ok(!inicio.includes(`/loja/${vazia}/"`), 'uma ligação para a categoria vazia');
+  }
+});
+
+teste('os tons de linho que há, ditos em todo o lado: um a mais, e um só', () => {
+  const { dir, slugs: [UM] } = comArtigos('tons');
+  json(dir, `produtos/${UM}.json`, (a) => { a.cores = true; });
+  for (const [quantos, titulo, ajuda, pergunta] of [[15, 'Quinze tons para os laços', 'Ver os 15 tons com o nome', 'Temos quinze tons,'], [1, 'Um tom para os laços', 'Ver o tom com o nome', 'Temos um tom,']]) {
+    json(dir, 'site.json', (s) => { s.cores = Array.from({ length: quantos }, (_, i) => ({ numero: i + 1, nome: `Tom ${i + 1}`, hex: '#C8B6D9' })); s.sugestoesCores = []; });
+    const r = construir(dir);
+    assert.equal(r.codigo, 0, `${quantos}: não construiu\n${r.texto}`);
+    for (const [rel, frase] of [['tons-de-linho', titulo], [`produtos/${UM}`, ajuda], ['perguntas-frequentes', pergunta]]) assert.ok(ler(r, rel).includes(frase), `${quantos}: ${rel} não diz «${frase}»`);
+  }
 });
 
 const segundos = ((Date.now() - comeco) / 1000).toFixed(1);

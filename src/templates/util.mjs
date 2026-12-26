@@ -45,20 +45,24 @@ function idDoTitulo(t, ids) {
   ids.add(id);
   return id;
 }
-export function markdown(src, url = (u) => u) {
-  const ids = new Set();
-  const linhas = src.replace(/\r/g, '').split('\n');
+/* `existe` (o ctx.existe do gerador): uma ligação para dentro do site que não vai dar a página nenhuma (um artigo
+   que saiu do site) deixa lá só as palavras. `ids`: os que a página já tem, para um título nunca repetir um deles;
+   `false`, os títulos não levam id. */
+export function markdown(src, url = (u) => u, { existe = null, ids: jaHa = [] } = {}) {
+  const ids = new Set(jaHa || []);
+  const inline = (s) => emLinha(s, url, existe);
+  const linhas = String(src || '').replace(/\r/g, '').split('\n');
   const out = [];
   let para = [];
   let lista = null;
   let quadro = null;
-  const fecharPara = () => { if (para.length) { out.push(`<p>${inline(para.join(' '), url)}</p>`); para = []; } };
-  const fecharLista = () => { if (lista) { out.push(`<${lista.tipo}>${lista.itens.map((i) => `<li>${inline(i, url)}</li>`).join('')}</${lista.tipo}>`); lista = null; } };
+  const fecharPara = () => { if (para.length) { out.push(`<p>${inline(para.join(' '))}</p>`); para = []; } };
+  const fecharLista = () => { if (lista) { out.push(`<${lista.tipo}>${lista.itens.map((i) => `<li>${inline(i)}</li>`).join('')}</${lista.tipo}>`); lista = null; } };
   const fecharQuadro = () => {
     if (!quadro) return;
     const [cab, ...corpo] = quadro.filter((l) => !/^\|\s*-/.test(l));
     const cel = (l) => l.replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
-    out.push(`<div class="quadro"><table><thead><tr>${cel(cab).map((c) => `<th scope="col">${inline(c, url)}</th>`).join('')}</tr></thead><tbody>${corpo.map((l) => `<tr>${cel(l).map((c) => `<td>${inline(c, url)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);
+    out.push(`<div class="quadro"><table><thead><tr>${cel(cab).map((c) => `<th scope="col">${inline(c)}</th>`).join('')}</tr></thead><tbody>${corpo.map((l) => `<tr>${cel(l).map((c) => `<td>${inline(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);
     quadro = null;
   };
   for (const linha of linhas) {
@@ -68,7 +72,7 @@ export function markdown(src, url = (u) => u) {
     if (!t) { fecharPara(); fecharLista(); continue; }
     const h = t.match(/^(#{2,4})\s+(.*)$/);
     // cada título leva um id (o texto sem acentos), para se poder ligar a ele: /politica-de-privacidade/#opinioes
-    if (h) { fecharPara(); fecharLista(); out.push(`<h${h[1].length} id="${idDoTitulo(h[2], ids)}">${inline(h[2], url)}</h${h[1].length}>`); continue; }
+    if (h) { fecharPara(); fecharLista(); out.push(`<h${h[1].length}${jaHa ? ` id="${idDoTitulo(h[2], ids)}"` : ''}>${inline(h[2])}</h${h[1].length}>`); continue; }
     const li = t.match(/^(-|\d+\.)\s+(.*)$/);
     if (li) {
       fecharPara();
@@ -93,18 +97,24 @@ export function textoSimples(src) {
   return b.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\*\*?([^*]+)\*\*?/g, '$1').replace(/^#{1,4}\s+/gm, '').replace(/\s+/g, ' ').trim();
 }
 
-export function inline(s, url = (u) => u) {
+function emLinha(s, url, existe) {
   let r = esc(s);
   r = r.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, texto, destino) => {
     const d = destino.replace(/&amp;/g, '&');
     const externo = /^https?:\/\//.test(d);
-    const href = externo || /^(mailto|tel):/.test(d) || d.startsWith('#') ? d : url(d);
+    const deFora = externo || /^(mailto|tel):/.test(d) || d.startsWith('#');
+    if (!deFora && existe && !existe(d)) return texto;
+    const href = deFora ? d : url(d);
     return `<a href="${esc(href)}"${externo ? ' target="_blank" rel="noopener"' : ''}>${texto}</a>`;
   });
   r = r.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   r = r.replace(/(^|[^*])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>');
   return r;
 }
+
+/* Quantos tons de linho há, por extenso («catorze tons»): a Susana junta-os e tira-os no painel. */
+const POR_EXTENSO = ['', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez', 'onze', 'doze', 'treze', 'catorze', 'quinze', 'dezasseis', 'dezassete', 'dezoito', 'dezanove', 'vinte', 'vinte e um', 'vinte e dois', 'vinte e três', 'vinte e quatro'];
+export const quantosTons = (n) => `${POR_EXTENSO[n] || n} ${n === 1 ? 'tom' : 'tons'}`;
 
 // Número português para o WhatsApp: «912 345 678» → «351912345678». Um número já com o
 // indicativo (+351…, 00351…, ou de outro país) fica como está, só com os algarismos.

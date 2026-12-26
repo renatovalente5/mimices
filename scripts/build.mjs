@@ -21,7 +21,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { esc, euros, hojeEmLisboa, markdown, numeroWhatsApp, numeroLegivel, custoChamada, notaChamada, moradaCompleta } from '../src/templates/util.mjs';
+import { esc, euros, hojeEmLisboa, markdown, numeroWhatsApp, numeroLegivel, custoChamada, notaChamada, moradaCompleta, quantosTons } from '../src/templates/util.mjs';
 import { pagina } from '../src/templates/layout.mjs';
 import * as R from '../src/lib/regras.mjs';
 import * as paginas from '../src/templates/paginas.mjs';
@@ -225,6 +225,10 @@ fs.writeFileSync(path.join(SAIDA, 'assets', ficheiros.css), css);
 fs.writeFileSync(path.join(SAIDA, 'assets', ficheiros.js), js);
 
 // ---------------------------------------------------------------- contexto dos modelos
+/* As páginas que o site vai ter: uma ligação escrita no painel para outra (um artigo que saiu do site, um endereço que
+   nunca houve) deixa só as palavras, em vez de parar a publicação por uma ligação partida. */
+const ficheirosDePagina = fs.readdirSync(path.join(CONTEUDO, 'paginas')).filter((x) => x.endsWith('.md'));
+const caminhos = new Set(['/', '/loja/', '/carrinho/', '/contactos/', '/tons-de-linho/', ...categorias.map((c) => `/loja/${c.slug}/`), ...produtos.map((p) => `/produtos/${p.slug}/`), ...ficheirosDePagina.map((f) => `/${f.slice(0, -3)}/`)]);
 const numero = numeroWhatsApp(site.contactos.whatsapp);
 const ctx = {
   site, inicio, categorias, produtos, fotos, manifesto, hoje, producao, ficheiros,
@@ -235,6 +239,7 @@ const ctx = {
   url: (c) => (/^https?:|^mailto:|^tel:|^#/.test(c) ? c : `${base}${c}`),
   asset: (rel) => `${base}/assets/${rel}`,
   absoluto: (c) => `${ORIGEM}${base}${c}`,
+  existe: (c) => { const u = String(c || '').split(/[?#]/)[0]; return Boolean(u) && caminhos.has(u.endsWith('/') ? u : `${u}/`); },
   // sem número ainda: o wa.me sem número abre o WhatsApp a pedir o contacto (dá para ensaiar)
   whatsapp: (texto) => `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`,
   numeroLegivel, custoChamada, notaChamada,
@@ -259,7 +264,7 @@ const catalogo = {
   carrinho: ctx.url('/carrinho/'),
   loja: ctx.url('/loja/'),
   produtos: Object.fromEntries(produtos.map((p) => [p.slug, {
-    nome: p.nome, nomeCurto: p.nomeCurto || p.nome, url: ctx.url(`/produtos/${p.slug}/`), foto: fotoPequena(p.fotos[0]),
+    nome: p.nome, url: ctx.url(`/produtos/${p.slug}/`), foto: fotoPequena(p.fotos[0]),
     preco: typeof p.preco === 'number' ? p.preco : null, precoAnterior: p.precoAnterior || null, promocaoAte: p.promocaoAte || '',
     cores: p.cores === true, opcoes: R.opcoesDe(p), personalizacao: R.personalizacaoDe(p), minimo: R.quantidadeMinimaDe(p),
   }])),
@@ -270,11 +275,12 @@ fs.writeFileSync(path.join(SAIDA, 'assets', ficheiros.catalogo), catalogoBuf);
 
 // ---------------------------------------------------------------- marcadores das páginas de texto
 /* Os portes da loja (por encomenda, não por peça), como frase: «Enviamos por CTT Expresso. Portugal
-   Continental: 5 €; Madeira e Açores: 9 €. O levantamento em Azeitão não tem custos.» */
+   Continental: 5 €; Madeira e Açores: 9 €. O levantamento em Azeitão não tem custos.» Uma zona sem preço no painel fica
+   «a confirmar», como na ficha dos artigos e no carrinho. */
 function textoPortes() {
   const p = site.entrega.portes || {};
   const zonas = site.entrega.zonas.filter((z) => z.morada);
-  const partes = zonas.map((z) => `${esc(z.curto)}: ${Number.isFinite(p[z.id]) ? euros(p[z.id]) : ctx.marcador(`os portes para ${z.curto}`)}`);
+  const partes = zonas.map((z) => `${esc(z.curto)}: ${Number.isFinite(p[z.id]) ? euros(p[z.id]) : 'a confirmar'}`);
   const gratis = Number.isFinite(p.gratisAPartirDe) ? ` Portes grátis no continente a partir de ${euros(p.gratisAPartirDe)} em peças.` : '';
   return `Enviamos por CTT Expresso. ${partes.join('; ')}.${gratis} Numa encomenda maior, os portes podem subir com o peso: confirmamos o valor consigo antes do pagamento. O levantamento em ${esc(site.local.localidade)} não tem custos.`;
 }
@@ -331,12 +337,15 @@ function resolverMarcadores(fonte, onde) {
     // o WhatsApp só como ligação, sem o número (o Renato, 17 out 2026); o telefone com o número e a nota
     whatsapp: () => (c.whatsapp ? guardar(`<a href="https://wa.me/${numero}">WhatsApp</a>`) : guardar(`WhatsApp ${ctx.marcador('o número')}`)),
     telefone: () => (R.numeroPortugues(c.telefone) ? guardar(`<a href="tel:+351${R.numeroPortugues(c.telefone)}">${esc(numeroLegivel(c.telefone))}</a> ${notaChamada(c.telefone)}`) : guardar(ctx.marcador('o telefone'))),
+    // o email, o WhatsApp e o telefone, quando o há (o painel deixa-o vazio)
+    contactos: () => [valores.email(), valores.whatsapp(), R.numeroPortugues(c.telefone) ? `telefone ${valores.telefone()}` : ''].filter(Boolean).join(' · '),
     'empresa.identificacao': () => guardar(identificacao()),
     'empresa.iva': () => (site.empresa.iva ? esc(site.empresa.iva) : ''), // sem atividade não há IVA a declarar
     prazo: () => (site.entrega.prazo ? esc(site.entrega.prazo) : guardar(ctx.marcador('quanto tempo leva a fazer e a entregar uma peça'))),
     pagamento: () => (site.entrega.pagamento ? esc(site.entrega.pagamento) : guardar(ctx.marcador('as formas de pagamento (MB WAY, transferência, no levantamento…)'))),
     levantamento: () => esc(site.entrega.levantamento || ''),
     portes: () => guardar(textoPortes()),
+    tons: () => quantosTons((site.cores || []).length), // «catorze tons»: os de agora
     botoesDesistencia: () => guardar(botoesDesistencia(), true),
     /* A política de privacidade (RGPD, art. 13.º), pela biblioteca legal-comum: os destinatários reais
        (o alojamento e o DNS na Cloudflare, o código e a publicação no GitHub, o Gmail da Mimices, a Meta,
@@ -359,6 +368,13 @@ function resolverMarcadores(fonte, onde) {
   return { texto, tokens };
 }
 
+/* Nas páginas de texto, que são do Renato, a ligação para um artigo ou uma categoria que saiu do site também deixa só as
+   palavras; um endereço que nunca existiu continua a parar a construção. E um título nunca repete um id da moldura. */
+const doConteudo = new Set([...categorias.map((c) => `/loja/${c.slug}/`), ...Object.keys(neutro.artigos).map((slug) => `/produtos/${slug}/`)]);
+const existeNaPagina = (u) => ctx.existe(u) || !doConteudo.has(u.split(/[?#]/)[0]);
+let idsDaMoldura = null;
+const osDaMoldura = () => (idsDaMoldura ??= [...pagina(ctx, { caminho: '/', titulo: '', descricao: '', conteudo: '' }).matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
+
 function paginaMarkdown(ficheiro) {
   const fonte = fs.readFileSync(path.join(CONTEUDO, 'paginas', ficheiro), 'utf8');
   const [cabeca, ...corpo] = fonte.split(/\n---\n/);
@@ -366,7 +382,7 @@ function paginaMarkdown(ficheiro) {
   const { texto, tokens } = resolverMarcadores(corpo.join('\n---\n'), `Páginas › ${ficheiro}`);
   // um marcador de bloco sozinho num parágrafo (botões, quadro, lista, figura) sai do <p> que o Markdown lhe
   // põe; um de texto («{{portes}}») fica no <p>, a não ser que venha vazio (não deixa um <p> vazio)
-  let html = markdown(texto, ctx.url).replace(/<p>\u0000(\d+)\u0000<\/p>/g, (todo, i) => {
+  let html = markdown(texto, ctx.url, { existe: existeNaPagina, ids: osDaMoldura() }).replace(/<p>\u0000(\d+)\u0000<\/p>/g, (todo, i) => {
     const t = tokens[Number(i)];
     return t.bloco || !t.html.trim() ? t.html : todo;
   });
@@ -387,7 +403,7 @@ for (const p of produtos) saidas.push(paginas.produto(ctx, p));
 saidas.push(paginas.carrinho(ctx));
 saidas.push(paginas.contactos(ctx));
 saidas.push(paginas.tonsDeLinho(ctx));
-for (const f of fs.readdirSync(path.join(CONTEUDO, 'paginas')).filter((x) => x.endsWith('.md'))) saidas.push(paginas.texto(ctx, paginaMarkdown(f)));
+for (const f of ficheirosDePagina) saidas.push(paginas.texto(ctx, paginaMarkdown(f)));
 saidas.push(paginas.erro404(ctx));
 
 if (erros.length) parar(`A publicação parou: ${erros.length} ${erros.length === 1 ? 'problema' : 'problemas'}.`, erros, { tecnico: true });
@@ -448,11 +464,15 @@ if (producao) fs.writeFileSync(path.join(SAIDA, `${INDEXNOW}.txt`), INDEXNOW);
 const problemas = [];
 const todosHtml = [];
 (function andar(d) { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); if (fs.statSync(p).isDirectory()) andar(p); else if (f.endsWith('.html')) todosHtml.push(p); } })(SAIDA);
+/* O QUE A SUSANA ESCREVE NO PAINEL não pára a publicação por parecer um resto do gerador: um «{{» ou um «NaN» só conta no
+   que não vem dos textos dela. */
+const textosDe = (v) => (typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(textosDe) : []);
+const escrito = textosDe([site, inicio, categorias, fotos, Object.values(neutro.artigos)]).join('\n').replace(/\s+/g, ' ');
 for (const f of todosHtml) {
   const html = fs.readFileSync(f, 'utf8');
   const onde = path.relative(SAIDA, f);
-  for (const lixo of ['{{', 'undefined', 'NaN', '[object Object]']) if (html.includes(lixo)) problemas.push(`${onde}: contém «${lixo}»`);
-  if (producao && html.includes('por-confirmar')) problemas.push(`${onde}: ainda tem texto por confirmar`);
+  for (const [lixo] of html.matchAll(/\{\{\s*[\w.]+\s*\}\}|undefined|NaN|\[object Object\]/g)) if (!escrito.includes(lixo)) problemas.push(`${onde}: contém «${lixo}»`);
+  if (producao && /<mark class="por-confirmar">|class="[^"]*\bpreco--por-confirmar\b/.test(html)) problemas.push(`${onde}: ainda tem texto por confirmar`);
   if (!html.includes('<!-- legal-comum:livro ')) problemas.push(`${onde}: falta o botão do Livro de Reclamações`);
   for (const m of html.matchAll(/<img\b[^>]*>/g)) if (!/\salt="/.test(m[0])) problemas.push(`${onde}: imagem sem alt: ${m[0].slice(0, 80)}`);
   for (const m of html.matchAll(/\s(?:href|src|poster)="([^"]+)"/g)) {

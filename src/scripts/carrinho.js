@@ -182,12 +182,12 @@
         ${extras}
         <div class="linha__fundo">
           <div class="quantidade" data-quantidade data-linha="${i}">
-            <button type="button" data-menos${l.qtd <= minimo ? ' disabled' : ''}>${ICONES.menos}<span class="visualmente-escondido">Menos um de ${esc(d.p.nomeCurto)}</span></button>
+            <button type="button" data-menos${l.qtd <= minimo ? ' disabled' : ''}>${ICONES.menos}<span class="visualmente-escondido">Menos um de ${esc(d.p.nome)}</span></button>
             <span aria-live="polite"><span class="visualmente-escondido">Quantidade: </span>${l.qtd}</span>
-            <button type="button" data-mais>${ICONES.mais}<span class="visualmente-escondido">Mais um de ${esc(d.p.nomeCurto)}</span></button>
+            <button type="button" data-mais>${ICONES.mais}<span class="visualmente-escondido">Mais um de ${esc(d.p.nome)}</span></button>
           </div>
           <span class="linha__preco">${d.total === null ? 'a confirmar' : euros(d.total)}</span>
-          <button class="linha__tirar" type="button" data-tirar="${i}">${ICONES.lixo}<span class="visualmente-escondido">Tirar ${esc(d.p.nomeCurto)} do carrinho</span></button>
+          <button class="linha__tirar" type="button" data-tirar="${i}">${ICONES.lixo}<span class="visualmente-escondido">Tirar ${esc(d.p.nome)} do carrinho</span></button>
         </div>
       </div>
     </li>`;

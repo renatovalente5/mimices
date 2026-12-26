@@ -73,7 +73,7 @@ Além do nome, das fotografias, dos textos e do preço (com promoção):
 
 - `inclui` — a lista do que vem (num conjunto);
 - `composicao` — a composição dos tecidos (obrigatória por lei nos artigos com toalha);
-- `cores: true` — a ficha pede o tom de linho (os 14 tons de `site.json`, pelo número);
+- `cores: true` — a ficha pede o tom de linho (os tons de `site.json`, pelo número: quantos são diz-se sozinho, `{{tons}}`);
 - `opcoes` — até 3 escolhas com valores e acréscimo (ex.: «Desenho da caixa»: Sol e lua, Ramos, Simples);
 - `personalizacao` — os campos que a ficha pede: `nome`, `data` (obrigatórios quando ligados) e `frase`
   (opcional), com rótulos próprios (`rotuloNome`: «Nome da professora»);
@@ -83,7 +83,8 @@ Além do nome, das fotografias, dos textos e do preço (com promoção):
 
 - Os dados legais (identificação, NIF, morada, WhatsApp, prazos, pagamento) vêm só de
   `content/site.json`, por marcadores. Em pré-visualização o que falta aparece «[por confirmar: …]»;
-  em produção a construção pára.
+  em produção a construção pára. O telefone e os portes de uma zona podem ficar vazios no painel: sem
+  telefone, não aparece; sem os portes, diz «a confirmar».
 - Sem preço, um artigo aparece na pré-visualização com «Preço por confirmar» e fica escondido em
   produção. O mesmo para a composição de uma toalha.
 - Sem alegações ambientais genéricas nem certificações que não temos (Diretiva (UE) 2024/825).
@@ -93,3 +94,9 @@ Além do nome, das fotografias, dos textos e do preço (com promoção):
   commit 396e7e9 se voltarem.
 - Toda a ligação interna, imagem e cartão de partilha tem de existir; nenhuma página sai com
   `undefined`, `NaN` ou `{{`.
+- **O que a Susana escreve ou esconde no painel nunca pára a publicação por isso** (26 dez 2026): uma
+  ligação para um artigo que saiu do site (numa descrição, numa categoria, no aviso do topo, no botão da
+  capa) deixa só as palavras, um `{{` que venha dos textos dela não conta como resto, e um título sem nada
+  por baixo (o «Levantamento» vazio) não aparece. Uma categoria sem artigos sai do menu, do rodapé, da loja
+  e do Google; a página dela diz que de momento não há artigos. Nas páginas de texto, que são do Renato, um
+  endereço que nunca existiu continua a parar.

@@ -5,7 +5,7 @@ modelo: perguntas
 ---
 ## Que tons de linho posso escolher?
 
-Temos catorze tons, do azul bebé ao verde sálvia, do cru ao rosa antigo. Escolhe-se pelo número da amostra, na página de cada peça. [Ver os tons de linho](/tons-de-linho/).
+Temos {{tons}}, do azul bebé ao verde sálvia, do cru ao rosa antigo. Escolhe-se pelo número da amostra, na página de cada peça. [Ver os tons de linho](/tons-de-linho/).
 
 ## Posso pedir uma cor ou um pormenor diferente?
 

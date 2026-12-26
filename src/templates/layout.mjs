@@ -19,7 +19,8 @@ function aviso(ctx) {
   const a = ctx.site.aviso || {};
   if (!a.texto || (a.ate && ctx.hoje > a.ate)) return '';
   const texto = esc(a.texto);
-  const corpo = a.ligacao ? `<a href="${ctx.url(a.ligacao)}">${texto}</a>` : texto;
+  // a ligação para um artigo que entretanto saiu do site cai, e fica o texto
+  const corpo = a.ligacao && ctx.existe(a.ligacao) ? `<a href="${ctx.url(a.ligacao)}">${texto}</a>` : texto;
   // data-ate: o site.js esconde o aviso no dia seguinte, mesmo que ninguém publique nada
   return `<div class="aviso"${a.ate ? ` data-ate="${esc(a.ate)}"` : ''}><p>${corpo}</p></div>`;
 }
@@ -48,7 +49,7 @@ function redes(ctx, classe = 'redes', { whatsapp = true } = {}) {
   if (c.instagram) r.push(`<a href="https://www.instagram.com/${esc(c.instagram)}/" target="_blank" rel="noopener">${icones.instagram}<span class="visualmente-escondido">Instagram</span></a>`);
   if (c.facebook) r.push(`<a href="https://www.facebook.com/${esc(c.facebook)}" target="_blank" rel="noopener">${icones.facebook}<span class="visualmente-escondido">Facebook</span></a>`);
   if (c.whatsapp && whatsapp) r.push(`<a href="https://wa.me/${numeroWhatsApp(c.whatsapp)}" target="_blank" rel="noopener">${icones.whatsapp}<span class="visualmente-escondido">WhatsApp</span></a>`);
-  return `<ul class="${classe}">${r.map((x) => `<li>${x}</li>`).join('')}</ul>`;
+  return r.length ? `<ul class="${classe}">${r.map((x) => `<li>${x}</li>`).join('')}</ul>` : '';
 }
 
 /* O MENU (a gaveta da esquerda; no telemóvel ocupa o ecrã, a partir de 48rem é um painel de lado).
@@ -110,7 +111,7 @@ function rodape(ctx) {
   <div class="rodape__corpo">
     <div class="rodape__marca">
       <a class="rodape__logo" href="${ctx.url('/')}">${logotipo(ctx, { alto: 96, classe: 'rodape__logo-img' })}<span class="visualmente-escondido"> — página inicial</span></a>
-      <p class="rodape__frase">${esc(ctx.site.assinatura)}</p>
+      ${ctx.site.assinatura ? `<p class="rodape__frase">${esc(ctx.site.assinatura)}</p>` : ''}
       ${redes(ctx, 'redes redes--rodape', { whatsapp: false })}
     </div>
     <nav class="rodape__nav" aria-label="Rodapé">
