@@ -96,7 +96,7 @@ Além do nome, das fotografias, dos textos e do preço (com promoção):
   `undefined`, `NaN` ou `{{`.
 - **O que a Susana escreve ou esconde no painel nunca pára a publicação por isso** (26 dez 2026): uma
   ligação para um artigo que saiu do site (numa descrição, numa categoria, no aviso do topo, no botão da
-  capa) deixa só as palavras, um `{{` que venha dos textos dela não conta como resto, e um título sem nada
-  por baixo (o «Levantamento» vazio) não aparece. Uma categoria sem artigos sai do menu, do rodapé, da loja
-  e do Google; a página dela diz que de momento não há artigos. Nas páginas de texto, que são do Renato, um
-  endereço que nunca existiu continua a parar.
+  capa, no prazo, no pagamento, no levantamento ou no IVA) deixa só as palavras, um `{{` que venha dos
+  textos dela não conta como resto, e um título sem nada por baixo (o «Levantamento» vazio) não aparece.
+  Uma categoria sem artigos sai do menu, do rodapé, da loja e do Google; a página dela diz que de momento
+  não há artigos. Nas páginas de texto, que são do Renato, um endereço que nunca existiu continua a parar.
