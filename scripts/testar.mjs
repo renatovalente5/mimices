@@ -147,6 +147,26 @@ teste('a desistência sem frases que empurram o cliente para desistir (desistir,
   assert.match(main('termos-e-condicoes'), /Para desistir, diga-nos pelo WhatsApp, por email/);
 });
 
+teste('as frases nossas não prometem o que não se faz: a confirmação fica na conversa, com a ligação para as condições; a privacidade não nega as fotografias de peças com nomes; e a touca e a coroa dizem «Vendido por» até se saber quem as faz', () => {
+  const dir = conteudo('promessas');
+  const foto = Object.keys(JSON.parse(fs.readFileSync(path.join(dir, 'fotos.json'), 'utf8'))).find((f) => fs.existsSync(path.join(RAIZ, 'media/fotos', `${f}.jpg`)));
+  const cat = JSON.parse(fs.readFileSync(path.join(dir, 'categorias.json'), 'utf8'))[0].slug;
+  const FAB = { nome: 'Oficina de Ensaio, Lda.', morada: 'Rua de Ensaio, 1, 1000-001 Lisboa', email: 'oficina@exemplo.pt' };
+  const peca = (slug, mais = {}) => fs.writeFileSync(path.join(dir, 'produtos', `${slug}.json`), `${JSON.stringify({ nome: `Peça ${slug}`, categoria: cat, resumo: 'Uma peça de ensaio.', descricao: 'Só dos testes.', preco: 5, fotos: [foto], ...mais }, null, 2)}\n`);
+  peca('touca-de-batismo'); peca('coroa-de-flores', { fabricante: FAB }); peca('ensaio-vela');
+  const r = construir(dir);
+  assert.equal(r.codigo, 0, `não construiu\n${r.texto}`);
+  const html = (rel) => fs.readFileSync(path.join(r.saida, rel, 'index.html'), 'utf8');
+  assert.doesNotMatch(html('termos-e-condicoes'), /confirmação por email/);
+  assert.match(html('termos-e-condicoes'), /a ligação para estas condições ficam na conversa: guarde-a/);
+  assert.doesNotMatch(html('politica-de-privacidade'), /não publicamos dados pessoais de clientes/);
+  assert.match(fs.readFileSync(path.join(RAIZ, 'src/scripts/carrinho.js'), 'utf8'), /linhas\.push\(`Condições: \$\{new URL\('termos-e-condicoes\/'/);
+  assert.match(html('produtos/touca-de-batismo'), /<strong>Vendido por:<\/strong>/);
+  assert.doesNotMatch(html('produtos/touca-de-batismo'), /Feito à mão pela/);
+  assert.match(html('produtos/coroa-de-flores'), /<strong>Feito por:<\/strong> Oficina de Ensaio/);
+  assert.match(html('produtos/ensaio-vela'), /<strong>Feito por:<\/strong>/);
+});
+
 // ---------------------------------------------------------------- o que se muda no painel
 console.log('o que a Susana escreve, esconde e deixa vazio no painel');
 const ler = (r, rel) => fs.readFileSync(path.join(r.saida, rel, 'index.html'), 'utf8');

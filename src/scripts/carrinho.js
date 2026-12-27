@@ -371,6 +371,9 @@
     if (dados.dataCelebracao) linhas.push(`Data da celebração: ${dataPorExtenso(dados.dataCelebracao)}`);
     if (z.morada) linhas.push(`Morada: ${dados.morada}, ${dados.codigoPostal} ${dados.localidade}`);
     if (dados.notas) linhas.push(`Observações: ${dados.notas}`);
+    // As condições vão na própria mensagem e ficam na conversa (DL 24/2014, art. 6.º).
+    linhas.push('');
+    linhas.push(`Condições: ${new URL('termos-e-condicoes/', new URL(document.body.dataset.base, location.href))}`);
     return linhas.join('\n');
   }
 

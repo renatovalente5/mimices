@@ -159,7 +159,7 @@ export function organizacao(ctx) {
 }
 
 // ---------------------------------------------------------------- loja e categorias
-const TEXTO_LOJA = 'Tudo feito à mão, por encomenda. Escolha as peças, o tom de linho e escreva o nome e a data; no fim, envie-nos a encomenda pelo WhatsApp e confirmamos consigo o total, o prazo e o pagamento.';
+const TEXTO_LOJA = 'Peças feitas à mão, por encomenda. Escolha as peças, o tom de linho e escreva o nome e a data; no fim, envie-nos a encomenda pelo WhatsApp e confirmamos consigo o total, o prazo e o pagamento.';
 export function loja(ctx, cat = null) {
   const c = cat && categoriaDe(ctx, cat);
   const lista = c ? produtosDe(ctx, cat) : ctx.produtos;
@@ -336,7 +336,7 @@ export function produto(ctx, p) {
     ${medidas ? `<details><summary>${icones.regua}Medidas</summary><div class="acordeoes__corpo">${medidas}<p class="nota">Medidas aproximadas: cada peça é feita à mão.</p></div></details>` : ''}
     <details><summary>${icones.whatsapp}Como encomendar</summary><div class="acordeoes__corpo"><p>Junte as peças ao carrinho e envie-nos a encomenda pelo WhatsApp: confirmamos consigo o total e o prazo, e só depois paga. Uma ideia diferente (outra cor, um desenho, uma frase)? Escreva-a nas observações do carrinho.</p><p><a href="${ctx.url('/como-encomendar/')}">Saber mais</a></p></div></details>
   </div>
-  <p class="feito-por">${icones.laco}<span><strong>Feito por:</strong> ${fabricante}</span></p>`;
+  <p class="feito-por">${icones.laco}<span><strong>${!fab && SEM_SABER_QUEM_FAZ.has(p.slug) ? 'Vendido por' : 'Feito por'}:</strong> ${fabricante}</span></p>`;
 
   const relacionados = ctx.produtos.filter((x) => x.slug !== p.slug)
     .sort((a, b) => (b.categoria === p.categoria) - (a.categoria === p.categoria) || (a.ordem ?? 500) - (b.ordem ?? 500)).slice(0, 4);
@@ -400,7 +400,7 @@ export function produto(ctx, p) {
   return {
     caminho,
     titulo: p.nome,
-    descricao: `${p.resumo}${v.atual !== null ? ` ${temSuplementos(p) ? 'Desde ' : ''}${euros(v.atual)}.` : ''} Feito à mão pela ${ctx.site.marca}.`.slice(0, 160),
+    descricao: `${p.resumo}${v.atual !== null ? ` ${temSuplementos(p) ? 'Desde ' : ''}${euros(v.atual)}.` : ''}${SEM_SABER_QUEM_FAZ.has(p.slug) ? '' : ` Feito à mão pela ${ctx.site.marca}.`}`.slice(0, 160),
     tipo: 'product',
     partilha: ctx.manifesto.partilha[p.slug],
     jsonld: [m.ld, ldProduto],
@@ -556,6 +556,11 @@ export function erro404(ctx) {
 </div>`;
   return { caminho: '/404.html', titulo: 'Página não encontrada', descricao: 'Esta página não existe.', conteudo };
 }
+
+/* A touca e a coroa: a Susana ainda não disse se as faz ou se as compra feitas (perguntado em novembro).
+   Até lá a ficha diz «Vendido por», que é certo nos dois casos; com o fabricante preenchido no painel, é
+   ele que aparece. */
+const SEM_SABER_QUEM_FAZ = new Set(['touca-de-batismo', 'coroa-de-flores']);
 
 /* O fabricante de um artigo, quando o painel o diz por inteiro (nome, morada e email); senão null,
    e a ficha diz a loja. */

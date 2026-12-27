@@ -1,6 +1,6 @@
 titulo: Termos e condições
 descricao: As condições das encomendas feitas na Mimices: quem vende, preços, portes, como se encomenda pelo WhatsApp, prazos, peças personalizadas, desistência e garantia.
-atualizado: 2026-11-22
+atualizado: 2026-12-27
 ---
 ## Quem vende
 
@@ -30,7 +30,7 @@ Os portes não estão incluídos no preço das peças e são por encomenda: {{po
 2. No carrinho escolhe a entrega e vê os portes e o total.
 3. Ao carregar em «Enviar encomenda pelo WhatsApp», abre-se o WhatsApp com a encomenda escrita (as peças, o total, os portes e a forma de pagamento), para a enviar para nós.
 4. Respondemos com o resumo da encomenda: as peças e a personalização (exatamente como a vamos fazer), o total, os portes, o prazo e a forma de pagamento.
-5. A encomenda fica feita quando confirmar esse resumo por mensagem. Depois enviamos-lhe a confirmação por email, com estas condições.
+5. A encomenda fica feita quando confirmar esse resumo por mensagem. O resumo e a ligação para estas condições ficam na conversa: guarde-a.
 
 **O contrato só fica celebrado quando confirmar, por mensagem, o resumo que lhe enviamos.** Até lá, pode alterar a encomenda ou desistir sem qualquer custo. Se uma peça não puder ser feita a tempo, dizemos-lho antes de enviar o resumo.
 

@@ -13,7 +13,7 @@ Diga-nos nas observações do carrinho, ou fale connosco antes pelo WhatsApp. Pe
 
 ## Com quanta antecedência devo encomendar?
 
-{{prazo}} Como tudo é feito à mão, por encomenda, quanto mais cedo nos disser a data da celebração, melhor.
+{{prazo}} Como as peças são feitas à mão, por encomenda, quanto mais cedo nos disser a data da celebração, melhor.
 
 ## Como escrevo o nome?
 
