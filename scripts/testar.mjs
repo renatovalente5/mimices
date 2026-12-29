@@ -8,6 +8,7 @@
 // _site/. O CONTEÚDO É DA SUSANA, QUE O MUDA NO PAINEL: os testes não afirmam o que o content/ diz hoje;
 // cada um põe na sua cópia os dados de que precisa (e as páginas de ensaio são só dele).
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -145,6 +146,22 @@ teste('a desistência sem frases que empurram o cliente para desistir (desistir,
   }
   for (const rel of ['desistir', 'termos-e-condicoes']) assert.match(main(rel), /14 dias/, `${rel}: sem os 14 dias`);
   assert.match(main('termos-e-condicoes'), /Para desistir, diga-nos pelo WhatsApp, por email/);
+});
+
+/* (29 dez 2026, o Renato) O separador e o ecrã do iPhone levam só o símbolo do logótipo (o laço):
+   o logótipo inteiro não se lê a 16 px. O resumo no nome, senão quem já cá esteve fica cerca de uma semana com
+   o antigo; e o do iPhone sem transparência, que ele pinta de preto. */
+teste('os ícones do separador e do iPhone são os de media/marca, com o resumo no nome', () => {
+  const r = construir(conteudo('icones'));
+  assert.equal(r.codigo, 0, `não construiu\n${r.texto}`);
+  const html = fs.readFileSync(path.join(r.saida, 'index.html'), 'utf8');
+  for (const [k, liga] of [[32, 'rel="icon" type="image/png" sizes="32x32"'], [48, 'rel="icon" type="image/png" sizes="48x48"'], ['apple', 'rel="apple-touch-icon"']]) {
+    const feito = fs.readFileSync(path.join(RAIZ, `media/marca/icone-${k}.png`));
+    const nome = `icone-${crypto.createHash('sha256').update(feito).digest('hex').slice(0, 10)}-${k}.png`;
+    assert.ok(html.includes(`<link ${liga} href="/assets/img/${nome}">`), `a página não pede o media/marca/icone-${k}.png`);
+    assert.ok(feito.equals(fs.readFileSync(path.join(r.saida, 'assets/img', nome))), `${nome}: não é o de media/marca`);
+    if (k === 'apple') assert.equal(feito[25] & 4, 0, 'o ícone do iPhone tem transparência');
+  }
 });
 
 teste('as frases nossas não prometem o que não se faz: a confirmação fica na conversa, com a ligação para as condições; a privacidade não nega as fotografias de peças com nomes; e a touca e a coroa dizem «Vendido por» até se saber quem as faz', () => {
